@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xi Alpha Omega - Camera Test Scanner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .debug-panel {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 0.9em;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .debug-log {
+            margin-bottom: 5px;
+            padding: 5px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .debug-error {
+            background: #fff5f5;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .debug-success {
+            background: #f0fff4;
+            color: #22543d;
+            border: 1px solid #48bb78;
+        }
+
+        .main-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .video-container {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-message {
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #667eea;
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #e53e3e;
+        }
+
+        .manual-section {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        input[type="text"], input[type="date"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .instructions {
+            background: #bee3f8;
+            color: #2c5282;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        .attendance-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .attendance-list {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .attendee {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #48bb78;
+        }
+
+        #canvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 Xi Alpha Omega - Camera Test Scanner 🌸</h1>
+            
+            <div class="debug-panel" id="debugPanel">
+                <div class="debug-log">Debug console initialized...</div>
+            </div>
+
+            <div class="instructions">
+                <h3>📸 Testing Camera Access</h3>
+                <ol>
+                    <li>Click "Test Camera Access" below</li>
+                    <li>Allow camera permission when asked</li>
+                    <li>Check debug messages above</li>
+                    <li>If camera works, try scanning</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="main-panel">
+            <h2>Camera Scanner</h2>
+            
+            <div class="video-container">
+                <video id="video"></video>
+                <div class="video-message" id="videoMessage">
+                    Click "Test Camera Access" to start
+                </div>
+            </div>
+            
+            <canvas id="canvas"></canvas>
+
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="testCamera()" id="testBtn">
+                    🎥 Test Camera Access
+                </button>
+                <button class="btn" onclick="scanNow()" id="scanBtn" disabled>
+                    📸 Scan Code
+                </button>
+                <button class="btn btn-danger" onclick="stopVideo()" id="stopBtn" disabled>
+                    ⏹️ Stop Camera
+                </button>
+            </div>
+
+            <div class="manual-section">
+                <h3>Manual Check-In (Backup)</h3>
+                <div class="input-group">
+                    <input type="text" id="manualId" placeholder="Enter Member ID (e.g., 2023044)">
+                    <button class="btn btn-success" onclick="manualCheckIn()">
+                        ✅ Check In
+                    </button>
+                </div>
+                <p style="margin-top: 10px; color: #718096;">
+                    Test IDs: 2023003, 2023044, 2024015, 2025030
+                </p>
+            </div>
+        </div>
+
+        <div class="attendance-section">
+            <h2>Attendance</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="memberCount">0</div>
+                    <div class="stat-label">Members</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);">
+                    <div class="stat-number" id="guestCount">0</div>
+                    <div class="stat-label">Guests</div>
+                </div>
+            </div>
+            <div class="attendance-list" id="attendanceList">
+                <p style="text-align: center; color: #718096;">No one checked in yet</p>
+            </div>
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn btn-success" onclick="downloadAttendance()" id="downloadBtn">
+                    📥 Download Attendance CSV
+                </button>
+                <button class="btn btn-danger" onclick="clearAttendance()">
+                    🗑️ Clear All
+                </button>
+            </div>
+            <div class="input-group" style="margin-top: 15px;">
+                <input type="text" id="meetingName" placeholder="Meeting Name" value="Chapter Meeting">
+                <input type="date" id="meetingDate">
+            </div>
+        </div>
+    </div>
+
+    <!-- Load QR library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    
+    <script>
+        // Simple member database for testing
+        const MEMBERS = new Map([
+            ["2023003", "Tarnisha (Tay) Adams"],
+            ["2023044", "Alicia Cain"],
+            ["2024015", "Ashley Harrison"],
+            ["20205006", "Milan Washington"],
+            ["20223339", "Kiarra Washington"],
+            ["2023003", "Tarnisha (Tay) Adams"],
+            ["2023005", "Deidra Allen"],
+            ["2023006", "Jacquelyn Allen"],
+            ["2023007", "Monique Allen"],
+            ["2023008", "Pauline Allen"],
+            ["2023009", "Willie Anderson"],
+            ["2023010", "Edastelle Andress"],
+            ["2023011", "Kimberly Ardison"],
+            ["2023012", "Glorita (Comacho) Armstrong"],
+            ["2023013", "LaTonya Austin"],
+            ["2023014", "Beverly Ayers"],
+            ["2023015", "LaDonia Bailey"],
+            ["2023016", "Karen Baker Sonier"],
+            ["2023017", "Pamela Baker Holmes"],
+            ["2023018", "Carlin Barnes"],
+            ["2023019", "Taffney Battle"],
+            ["2023020", "Sharon Bradford"],
+            ["2023021", "Eula Bell"],
+            ["2023022", "Cynthia Bello"],
+            ["2023024", "Jayla Bennett"],
+            ["2023025", "Jueretta Berry"],
+            ["2023026", "Dauphine Billingsley"],
+            ["2023027", "Dalphany Blalock"],
+            ["2023029", "Marian★ Bonner"],
+            ["2023031", "Olivia Boone"],
+            ["2023032", "Kimberly Borders"],
+            ["2023035", "Sharon Bradford"],
+            ["2023036", "Waheeda Brandon"],
+            ["2023038", "Erica Brooks"],
+            ["2023039", "Anderia Broussard"],
+            ["2023041", "Charla Burns"],
+            ["2023043", "Dolores Butler Rodgers"],
+            ["2023044", "Alicia Cain"],
+            ["2023045", "Erica Cain"],
+            ["2023046", "Sara Caldwell"],
+            ["2023047", "Najah Callander"],
+            ["2023048", "Nadia Campbell"],
+            ["2023049", "Lucindra Campbell-Law"],
+            ["2023051", "Aria Carouthers"],
+            ["2023053", "Shanel Carter"],
+            ["2023054", "Shera Carter"],
+            ["2023055", "LaPria Cashaw"],
+            ["2023056", "Errol Chenier"],
+            ["2023057", "Shalyn Clay"],
+            ["2023058", "Winter Coates"],
+            ["2023059", "Demetress★ Coleman"],
+            ["2023060", "Nikki Coleman"],
+            ["2023061", "Illaina Collins"],
+            ["2023062", "Ivette Colvin"],
+            ["2023064", "Amber Callis"],
+            ["2023066", "Linda Cousins"],
+            ["2023068", "Deion Cross"],
+            ["2023069", "Deja Cross"],
+            ["2023071", "Keylynne Cunningham"],
+            ["2023073", "Winter Coates"],
+            ["2023074", "Brandee Davis"],
+            ["2023076", "Lashara Davis"],
+            ["2023077", "Lisa Davis"],
+            ["2023078", "Ollie Davis"],
+            ["2023079", "Erika Davis Wright"],
+            ["2023081", "Corey Dedeaux-Morgan"],
+            ["2023082", "Doris★ Delaney"],
+            ["2023084", "Jennifer Dial"],
+            ["2023086", "Tasia Dobard"],
+            ["2023089", "Desiree Durousseau"],
+            ["2023091", "Arielle E. James"],
+            ["2023092", "Arielle James"],
+            ["2023095", "Raquel Esprit"],
+            ["2023096", "Jada Etienne"],
+            ["2023097", "Bertha Evans"],
+            ["2023098", "Carmen Evans"],
+            ["2023100", "Kimberly Farrington"],
+            ["2023101", "Keleigh Felder"],
+            ["2023102", "Sandra Felder"],
+            ["2023103", "Carla Ferguson"],
+            ["2023104", "Christina Ferguson"],
+            ["2023105", "Ruth Ferguson"],
+            ["2023106", "Elizabeth Fillmore"],
+            ["2023107", "Nicole Flakes"],
+            ["2023108", "Keysha Fleming"],
+            ["2023111", "Angela Flenoy"],
+            ["2023112", "Jane Floyd"],
+            ["2023113", "Tonyika Deese"],
+            ["2023114", "Roxie Foster-McKinney"],
+            ["2023115", "Amie Francis"],
+            ["2023116", "Tysha Gamble"],
+            ["2023117", "Barbara Garcia Powell"],
+            ["2023118", "Sharon Garner"],
+            ["2023119", "Madelyn Gee"],
+            ["2023120", "Terri Gee"],
+            ["2023121", "Shakia Gee Moore"],
+            ["2023123", "Natalie Giddens"],
+            ["2023124", "Danita Gilmore"],
+            ["2023125", "Monique Graham"],
+            ["2023126", "Angela Graves-Harrington"],
+            ["2023128", "Pamela Greenwood"],
+            ["2023129", "Karen Grey"],
+            ["2023130", "Joyclyn Guidry"],
+            ["2023131", "Chabli (Hall) Alexander"],
+            ["2023132", "LaQuasha Drisdale-Hall"],
+            ["2023133", "Bobbye Hampton"],
+            ["2023134", "Kasanya Hardeman"],
+            ["2023135", "Thelma Harp Johnson"],
+            ["2023136", "Loretta Harris"],
+            ["2023140", "Alexandria Harrison"],
+            ["2023141", "Valerie Harrison"],
+            ["2023142", "La'Keshia Henderson"],
+            ["2023143", "Sherry Henderson"],
+            ["2023144", "Ashley Hill"],
+            ["2023145", "Charmaine Hines"],
+            ["2023146", "Sharronda Hines"],
+            ["2023147", "Tracie Hines Neuls"],
+            ["2023149", "Krystal Holmes"],
+            ["2023151", "Robin Houston"],
+            ["2023152", "Toni Houston"],
+            ["2023153", "Chanel Perkins"],
+            ["2023154", "Madelyn Hubbard"],
+            ["2023155", "Kathy Hughey"],
+            ["2023156", "Mary Humphrey"],
+            ["2023158", "Alene Jackson"],
+            ["2023159", "Keshia Jackson"],
+            ["2023161", "Meaghan Jackon"],
+            ["2023163", "Rebecca Jackson"],
+            ["2023164", "Zandra Jackson"],
+            ["2023165", "Kathie Jackson Guillory"],
+            ["2023166", "Constance Jackson-Norfleet"],
+            ["2023167", "Angela Viser"],
+            ["2023168", "Ashley James"],
+            ["2023169", "Gwendolyn Jenkins Allen"],
+            ["2023170", "Debra Jennings"],
+            ["2023171", "Carrigan Johnson"],
+            ["2023172", "Cathey Johnson"],
+            ["2023174", "Delores Johnson"],
+            ["2023175", "Demetria Johnson"],
+            ["2023177", "Lisa Johnson"],
+            ["2023178", "Tondelyn Johnson"],
+            ["2023179", "Vickie Johnson"],
+            ["2023180", "Andrea Johnson"],
+            ["2023181", "Alisha Johnson-Pryor"],
+            ["2023182", "Andrea Adams Jones"],
+            ["2023183", "Kenya Jones"],
+            ["2023184", "Santrice Jones"],
+            ["2023185", "Shalonda Baylor"],
+            ["2023186", "Jessica Kelly"],
+            ["2023187", "Katherine Kelly"],
+            ["2023188", "Laquetta Kennedy"],
+            ["2023189", "Breonna Kerley"],
+            ["2023190", "Aleceia Kidd"],
+            ["2023191", "Kimberly Kidd"],
+            ["2023192", "Andrea Scott"],
+            ["2023193", "Bertha King"],
+            ["2023194", "Alaina King Benford"],
+            ["2023195", "Sonja Kirkland"],
+            ["2023196", "Linda Knight Burkley"],
+            ["2023197", "Alonna Landry"],
+            ["2023198", "Florence Lane"],
+            ["2023199", "Sherell (Laster) Harrell"],
+            ["2023200", "Jasmyn Lee"],
+            ["2023201", "Markita Lee"],
+            ["2023202", "Donielle Lewis"],
+            ["2023203", "Dontee Lewis"],
+            ["2023204", "Tracey R.★ Lewis"],
+            ["2023205", "Kiandra Lewis Basker"],
+            ["2023207", "Erika Livingston"],
+            ["2023208", "Edwina Loche-Barrett"],
+            ["2023209", "Celena Loeb"],
+            ["2023210", "Sabrina★ Loeb"],
+            ["2023211", "Lori★ Love"],
+            ["2023212", "LaReina Luckey"],
+            ["2023213", "Yolanda★ Lyles"],
+            ["2023214", "Debrah Magee"],
+            ["2023217", "Latrice Martin"],
+            ["2023218", "Veronica Martin"],
+            ["2023219", "Evette Mason Ferguson"],
+            ["2023220", "Belinda★ Mays"],
+            ["2023221", "Joan Mays"],
+            ["2023222", "Rotasha Mayweather"],
+            ["2023223", "Chineze Mbamali"],
+            ["2023224", "Phyllis McAllister"],
+            ["2023225", "Victoria★ McClain"],
+            ["2023226", "Charlene McClain Wade"],
+            ["2023228", "Mallarie McCune"],
+            ["2023229", "Pamela★ McGee"],
+            ["2023231", "Tiffany McLemore"],
+            ["2023232", "Kamaria McNeil"],
+            ["2023233", "Diondra Miller"],
+            ["2023234", "Ronieshea Miller"],
+            ["2023235", "Johari Mills"],
+            ["2023236", "Kim Milstead"],
+            ["2023237", "Tamara Minix"],
+            ["2023238", "Gloria Mitchell"],
+            ["2023239", "Shelia★ Money-Mills"],
+            ["2023240", "Christina Moore"],
+            ["2023241", "Dale Moore"],
+            ["2023242", "Kristi Morale"],
+            ["2023243", "Lois Morris"],
+            ["2023244", "Angela Morris Brooks"],
+            ["2023245", "Sherriel Moseley"],
+            ["2023246", "Michelle Moses"],
+            ["2023250", "Tiffany Napoleon"],
+            ["2023252", "Joyce Nesby"],
+            ["2023253", "Amanda Cambrice"],
+            ["2023254", "Sandra Nimmons"],
+            ["2023255", "LaKeshia Dorsey"],
+            ["2023257", "Chinaqua O’Bryant"],
+            ["2023259", "Evbu Osawaru"],
+            ["2023260", "Shenita Outland"],
+            ["2023261", "Trina Parks"],
+            ["2023265", "Yvonne Phillips-Dupree"],
+            ["2023266", "Cambrian Pichon"],
+            ["2023267", "Barbara Pierce"],
+            ["2023269", "Freddie★ Proctor"],
+            ["2023270", "Courtney Pruitt"],
+            ["2023272", "Gigi★ Raibon"],
+            ["2023273", "Be’Atrice Randall"],
+            ["2023277", "Kimberly Randolph"],
+            ["2023279", "Christa Reed"],
+            ["2023280", "Ty’Meka Reeves-Sobers"],
+            ["2023281", "Gertrude Shela Rene"],
+            ["2023284", "Mable Roberts"],
+            ["2023287", "MTisha Robinson"],
+            ["2023288", "Tobi Robinson"],
+            ["2023289", "Jolie Rocke"],
+            ["2023290", "Kamaria Rodgers"],
+            ["2023291", "Tara Rodgers Davis"],
+            ["2023292", "Curby Rogers"],
+            ["2023293", "Rachel Roquemore"],
+            ["2023294", "Angela Ross"],
+            ["2023295", "Ava Roussell"],
+            ["2023298", "Michelle Salim"],
+            ["2023299", "Erica Sanders"],
+            ["2023300", "Provilla Anne Henderson Scruggs"],
+            ["2023303", "Anitra Shelton-Quinn"],
+            ["2023304", "Kiera Simmons"],
+            ["2023305", "Shawn★ Simmons"],
+            ["2023307", "Ja'Nael Smith"],
+            ["2023308", "Opal Pierce Smith"],
+            ["2023309", "LeChauncy Solari"],
+            ["2023313", "Sheryl★ Stewart"],
+            ["2023315", "Monique Swan"],
+            ["2023316", "Divania Sykes"],
+            ["2023318", "Adrienne Taylor"],
+            ["2023319", "Cherie Taylor"],
+            ["2023320", "Sandra★ Taylor"],
+            ["2023321", "Shalonda Terry"],
+            ["2023322", "Alla Thomas"],
+            ["2023325", "Regina★ Titus"],
+            ["2023326", "Amanda Trinity"],
+            ["2023327", "Shalone Evett★ Turner"],
+            ["2023329", "Agnes Valiare"],
+            ["2023330", "Taneah Vaughn"],
+            ["2023331", "Clara Veal"],
+            ["2023333", "Tynetta Walker"],
+            ["2023334", "Cindy Wallace"],
+            ["2023335", "Shenekqua Ward"],
+            ["2023337", "Felecia Washington"],
+            ["2023338", "Jennifer Washingon"],
+            ["2023340", "Kristal Washington"],
+            ["2023341", "Shameka Washington"],
+            ["2023342", "Tyler Washington"],
+            ["2023343", "Sunday Washington-Linton"],
+            ["2023344", "Desiree Watkins"],
+            ["2023345", "Terri★ Watkins"],
+            ["2023346", "Candace Welch"],
+            ["2023347", "Charlotte Wheeler"],
+            ["2023348", "Toccara Whitaker"],
+            ["2023349", "Keisha White"],
+            ["2023350", "Cheryl Wickliff"],
+            ["2023351", "Alexandria Wilkerson"],
+            ["2023352", "Effie Wilkerson"],
+            ["2023353", "Yolanda Wilkerson"],
+            ["2023355", "Andrea Williams"],
+            ["2023356", "Crystal Williams"],
+            ["2023358", "Schelda Williams"],
+            ["2023360", "Yolanda Williams"],
+            ["2023362", "Tiffany Willie"],
+            ["2023363", "Carletta Willis"],
+            ["2023364", "Myesha Willis"],
+            ["2023365", "Jackie Wilmore"],
+            ["2023368", "Carolyn★ Woodard"],
+            ["2023369", "Brandi Woods"],
+            ["2023370", "Starla Wyatt"],
+            ["2023371", "Jasmine Yates"],
+            ["2023372", "2023372"],
+            ["2023373", "Dominique (Sauceda) Bernard"],
+            ["2023378", "Shanika Byars"],
+            ["2023380", "Kerri Carmouche"],
+            ["2023384", "Chelsea Ford"],
+            ["2023387", "Shaelin Harper"],
+            ["2023388", "Danyette Hermanes"],
+            ["2023390", "Technology Note: 2024 Database"],
+            ["2023391", "Bridgette Jackson"],
+            ["2023393", "LaShunda Johnson"],
+            ["2023394", "Robyn Jones"],
+            ["2023399", "Kristyn Renfro"],
+            ["2023401", "Joanne Henderson"],
+            ["2023402", "Patricia Pellerin"],
+            ["2023403", "Sonya Pichon"],
+            ["2023405", "Krista Wilson"],
+            ["2023406", "Carnetta★ Washington"],
+            ["2023407", "Karen Thomas"],
+            ["2023408", "Jaelyn Lyles"],
+            ["2023411", "Quanda★ Gill"],
+            ["2023413", "Kourtnee Anderson"],
+            ["2023414", "Jacqueline Banks"],
+            ["2023416", "Chara Bowie"],
+            ["2023419", "Veronica Cunningham"],
+            ["2023425", "Debra Gregory"],
+            ["2023427", "Ashanti Kendall"],
+            ["2023428", "Tamela Johnson-Butler"],
+            ["2023429", "B. Jean Jones"],
+            ["2023432", "Wylene Martin"],
+            ["2023434", "Ida Platt"],
+            ["2023436", "Giovanna Scott"],
+            ["2023437", "Cerendy Sias"],
+            ["2023439", "Alexis Smith"],
+            ["2023443", "Gia Washington"],
+            ["2023445", "Crystal Vaughn"],
+            ["2023450", "B.Alicia Johnson"],
+            ["2023452", "Lisa★ Campbell"],
+            ["2023453", "Whitney Hopkins"],
+            ["2023459", "2023459 Jamecia Davis"],
+            ["2023460", "Tami Peters"],
+            ["2023461", "Harriett Pritchett"],
+            ["2023462", "Katrina White"],
+            ["2023465", "Tonya Brown"],
+            ["2023466", "Leah Egwuatu"],
+            ["2023470", "Voronica Lightfoot"],
+            ["2023471", "Kristi Morrison"],
+            ["2023472", "Crystalyn Robinson"],
+            ["2023473", "Kayla Turner"],
+            ["2023477", "Joyce Jones"],
+            ["2023478", "LaKesha Pollard"],
+            ["2023479", "Shelby Tinsley"],
+            ["2023480", "Tabitha Ross"],
+            ["2023481", "Tammy Haywood"],
+            ["2023482", "Tatiana Siplin"],
+            ["2023484", "Phebie Taylor"],
+            ["2023486", "Yolandra Drake"],
+            ["2023487", "Rachel Davis"],
+            ["2023491", "Johnnay Holt"],
+            ["2023492", "Lakisha Hunter"],
+            ["2023494", "Jacquelyn Johnson"],
+            ["2023495", "Allyson Jones"],
+            ["2023496", "Jenni Smith"],
+            ["2023498", "Mary York"],
+            ["2023500", "Valerie Nesby"],
+            ["2023506", "Marsha Watson"],
+            ["2023509", "Jacqueline Hailey"],
+            ["2023515", "Yoruba Russell"],
+            ["2024001", "Angela Rhone"],
+            ["2024002", "Antrechelle Dorsey"],
+            ["2024003", "Ashley Lewis"],
+            ["2024004", "Brandi Bass"],
+            ["2024005", "Cynthia Ann Lewis"],
+            ["2024006", "Cynthia Phillips"],
+            ["2024007", "Danielle Smith"],
+            ["2024008", "Elizabeth Burnett"],
+            ["2024009", "Erica Jackson"],
+            ["2024010", "Erinn Horton"],
+            ["2024011", "Ivy Bishop"],
+            ["2024013", "Jazmyn McGruder"],
+            ["2024014", "Jumoke Dara"],
+            ["2024016", "Kimberly King"],
+            ["2024017", "Kira Gatewood"],
+            ["2024020", "Marquita Watts"],
+            ["2024023", "Obiajulu Enaohwo"],
+            ["2024025", "Shalanda Gomez"],
+            ["2024027", "Sharice Detiege"],
+            ["2024028", "Shavone Keys"],
+            ["2024030", "Syreeta Bowman"],
+            ["2024031", "Taylor Thornton"],
+            ["2024033", "Tonia Jones"],
+            ["2024034", "Jessica Williams"],
+            ["2024035", "Carisa Baity"],
+            ["2024036", "Carissa Bello"],
+            ["2024037", "Tracy Funchess"],
+            ["2024039", "Chanell Porter"],
+            ["2024040", "Connie★ Taylor"],
+            ["2024041", "K’Breaun Watkins"],
+            ["2024044", "Victoria Pittman"],
+            ["2024046", "Amber Smith"],
+            ["2024048", "Jhanalyn Blount"],
+            ["2024051", "Tytiana Hailey"],
+            ["2024054", "Dawn Moses"],
+            ["2024056", "Allison Hill"],
+            ["2024058", "Brianna TenBrink"],
+            ["2024059", "Chantel McKinney"],
+            ["2024063", "Christina Davidson"],
+            ["2024065", "Melba Sanders"],
+            ["2024088", "antoinette wise-garland"],
+            ["2024200", "Pamela Redd"],
+            ["2025001", "Marla★ Kline"],
+            ["2025002", "Kirby Mack"],
+            ["2025003", "LaQuita Malone"],
+            ["2025004", "Morgan Bailey"],
+            ["2025007", "Rosaland Wilkerson"],
+            ["2025008", "Chasisty Gilder"],
+            ["2025009", "Kia Carver"],
+            ["2025010", "Desiray Francis"],
+            ["2025011", "Sheila Lewis"],
+            ["2025012", "Selina Hassen"],
+            ["2025013", "Brishea Crichlow"],
+            ["2025014", "Melissa Morris"],
+            ["2025015", "Stephanie Davis"],
+            ["2025016", "Takara Coleman"],
+            ["2025017", "Victoria Miller"],
+            ["2025018", "Chaniquah Brown"],
+            ["2025019", "Jasmine Brown"],
+            ["2025020", "Cecilia Butler"],
+            ["2025021", "C'na Coleman Roberts"],
+            ["2025022", "Deandrea Dillard"],
+            ["2025023", "Melanie Manning"],
+            ["2025024", "Brittany Mayfield"],
+            ["2025025", "Krystal Medders"],
+            ["2025026", "Alana Newell"],
+            ["2025027", "Alyssa Page"],
+            ["2025028", "Jordyn Price"],
+            ["2025029", "Jennifer Woods"],
+            ["2025030", "Vicki Thibodeaux Metcalf"],
+            ["2025031", "Atarah Kimmons"],
+            ["2025032", "Candida DuBose"],
+            ["2025034", "Candice Stratton"],
+            ["2025035", "DeVonna Johnson-Curry"],
+            ["2025036", "Kenya Durgans"],
+            ["2025037", "NuNicka Epps"],
+            ["2025038", "Queen Jones"],
+            ["2025039", "Ezonda LeBan"],
+            ["2025040", "Jorydan DuBose"],
+            ["2025041", "Asya Jones"],
+            ["2025042", "Kameron Stanford"],
+            ["2025043", "Shonna Gaskin"],
+            ["2025044", "Erin Jackson"],
+            ["2025045", "Riochi Giles"],
+            ["2025046", "Kierra Mcmillon"],
+            ["2025047", "Kirsten Farrington"]
+
+        ]);
+
+        let stream = null;
+        let attendees = new Map();
+
+        // Debug logging
+        function logDebug(message, type = 'normal') {
+            console.log(message);
+            const panel = document.getElementById('debugPanel');
+            const log = document.createElement('div');
+            log.className = 'debug-log';
+            if (type === 'error') log.className += ' debug-error';
+            if (type === 'success') log.className += ' debug-success';
+            log.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            panel.appendChild(log);
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        // Test camera access with detailed debugging
+        async function testCamera() {
+            logDebug('Starting camera test...', 'normal');
+            
+            const video = document.getElementById('video');
+            const testBtn = document.getElementById('testBtn');
+            const scanBtn = document.getElementById('scanBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const message = document.getElementById('videoMessage');
+            
+            testBtn.disabled = true;
+            
+            // Check if getUserMedia is available
+            if (!navigator.mediaDevices) {
+                logDebug('ERROR: navigator.mediaDevices not available', 'error');
+                logDebug('This might be because:', 'error');
+                logDebug('1. Page needs HTTPS (not HTTP)', 'error');
+                logDebug('2. Browser too old', 'error');
+                testBtn.disabled = false;
+                return;
+            }
+            
+            if (!navigator.mediaDevices.getUserMedia) {
+                logDebug('ERROR: getUserMedia not supported', 'error');
+                testBtn.disabled = false;
+                return;
+            }
+            
+            logDebug('getUserMedia is available ✓', 'success');
+            
+            try {
+                // First, enumerate devices to see what's available
+                logDebug('Checking available devices...', 'normal');
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                
+                logDebug(`Found ${videoDevices.length} camera(s)`, 'success');
+                videoDevices.forEach((device, i) => {
+                    logDebug(`Camera ${i + 1}: ${device.label || 'Unnamed'} (${device.deviceId})`, 'normal');
+                });
+                
+                if (videoDevices.length === 0) {
+                    logDebug('ERROR: No cameras found!', 'error');
+                    testBtn.disabled = false;
+                    return;
+                }
+                
+                // Try to get camera access with simple constraints
+                logDebug('Requesting camera permission...', 'normal');
+                
+                const constraints = {
+                    video: true,
+                    audio: false
+                };
+                
+                logDebug('Using constraints: ' + JSON.stringify(constraints), 'normal');
+                
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                
+                logDebug('Camera access granted! ✓', 'success');
+                logDebug(`Stream active: ${stream.active}`, 'success');
+                logDebug(`Video tracks: ${stream.getVideoTracks().length}`, 'success');
+                
+                // Attach stream to video element
+                video.srcObject = stream;
+                message.style.display = 'none';
+                
+                // Set up video events
+                video.onloadedmetadata = () => {
+                    logDebug('Video metadata loaded', 'success');
+                    logDebug(`Video dimensions: ${video.videoWidth}x${video.videoHeight}`, 'normal');
+                };
+                
+                video.onplaying = () => {
+                    logDebug('Video is playing ✓', 'success');
+                    scanBtn.disabled = false;
+                    stopBtn.disabled = false;
+                };
+                
+                // Try to play
+                logDebug('Attempting to play video...', 'normal');
+                await video.play();
+                
+                logDebug('SUCCESS! Camera is working', 'success');
+                
+                // Start continuous scanning
+                startScanning();
+                
+            } catch (error) {
+                logDebug(`ERROR: ${error.name}`, 'error');
+                logDebug(`Message: ${error.message}`, 'error');
+                
+                // Provide specific guidance based on error
+                if (error.name === 'NotAllowedError') {
+                    logDebug('Camera permission was denied', 'error');
+                    logDebug('Please click allow when browser asks for permission', 'error');
+                    logDebug('Or check site settings if you blocked it', 'error');
+                } else if (error.name === 'NotFoundError') {
+                    logDebug('No camera device found', 'error');
+                } else if (error.name === 'NotReadableError') {
+                    logDebug('Camera is being used by another app', 'error');
+                    logDebug('Close other apps using camera and try again', 'error');
+                } else if (error.name === 'OverconstrainedError') {
+                    logDebug('Camera does not support requested settings', 'error');
+                } else if (error.name === 'TypeError') {
+                    logDebug('This page needs to be served over HTTPS', 'error');
+                    logDebug('Upload to Netlify or use Chrome with localhost', 'error');
+                }
+                
+                testBtn.disabled = false;
+            }
+        }
+
+        // Start continuous scanning
+        function startScanning() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+            
+            const scan = () => {
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    
+                    if (code && code.data) {
+                        processCode(code.data);
+                    }
+                }
+                
+                if (stream && stream.active) {
+                    requestAnimationFrame(scan);
+                }
+            };
+            
+            requestAnimationFrame(scan);
+        }
+
+        // Manual scan button
+        function scanNow() {
+            logDebug('Manual scan triggered', 'normal');
+            
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+            
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                    inversionAttempts: "attemptBoth"
+                });
+                
+                if (code && code.data) {
+                    logDebug(`Code detected: ${code.data}`, 'success');
+                    processCode(code.data);
+                } else {
+                    logDebug('No QR code found in image', 'error');
+                }
+            } else {
+                logDebug('Video not ready', 'error');
+            }
+        }
+
+        // Stop camera
+        function stopVideo() {
+            logDebug('Stopping camera...', 'normal');
+            
+            if (stream) {
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                    logDebug(`Stopped track: ${track.kind}`, 'normal');
+                });
+                stream = null;
+            }
+            
+            const video = document.getElementById('video');
+            video.srcObject = null;
+            
+            document.getElementById('videoMessage').style.display = 'block';
+            document.getElementById('testBtn').disabled = false;
+            document.getElementById('scanBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = true;
+            
+            logDebug('Camera stopped', 'success');
+        }
+
+        // Process scanned code
+        function processCode(code) {
+            if (attendees.has(code)) {
+                logDebug(`Already checked in: ${code}`, 'error');
+                return;
+            }
+            
+            const name = MEMBERS.get(code) || `Guest (${code})`;
+            attendees.set(code, {
+                name: name,
+                time: new Date().toLocaleTimeString()
+            });
+            
+            logDebug(`Checked in: ${name} (${code})`, 'success');
+            updateAttendance();
+        }
+
+        // Manual check in
+        function manualCheckIn() {
+            const input = document.getElementById('manualId').value.trim();
+            if (input) {
+                processCode(input);
+                document.getElementById('manualId').value = '';
+            }
+        }
+
+        // Update attendance display
+        function updateAttendance() {
+            const list = document.getElementById('attendanceList');
+            const memberCount = Array.from(attendees.values()).filter(a => !a.name.startsWith('Guest')).length;
+            const guestCount = attendees.size - memberCount;
+            
+            document.getElementById('memberCount').textContent = memberCount;
+            document.getElementById('guestCount').textContent = guestCount;
+            
+            if (attendees.size === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #718096;">No one checked in yet</p>';
+            } else {
+                list.innerHTML = Array.from(attendees.entries()).map(([id, a]) => `
+                    <div class="attendee">
+                        <strong>${a.name}</strong><br>
+                        <small>ID: ${id} | Checked in at ${a.time}</small>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Download attendance as CSV
+        function downloadAttendance() {
+            if (attendees.size === 0) {
+                alert('No attendance to download. Please check in some members first.');
+                return;
+            }
+            
+            const meetingName = document.getElementById('meetingName').value || 'Chapter Meeting';
+            const meetingDate = document.getElementById('meetingDate').value || new Date().toISOString().split('T')[0];
+            
+            logDebug(`Downloading attendance: ${attendees.size} total`, 'success');
+            
+            // Create CSV content
+            let csvContent = 'Member ID,Member Name,Check-in Time,Status,Meeting,Date\n';
+            
+            attendees.forEach((data, id) => {
+                const status = data.name.startsWith('Guest') ? 'Guest/Unknown' : 'Member';
+                // Escape quotes in names and handle special characters
+                const safeName = data.name.replace(/"/g, '""');
+                csvContent += `"${id}","${safeName}","${data.time}","${status}","${meetingName}","${meetingDate}"\n`;
+            });
+            
+            // Create blob and download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `XAO_Attendance_${meetingName.replace(/\s+/g, '_')}_${meetingDate}.csv`;
+            
+            // Trigger download
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            // Show summary
+            const memberCount = Array.from(attendees.values()).filter(a => !a.name.startsWith('Guest')).length;
+            const guestCount = attendees.size - memberCount;
+            
+            alert(`✅ Attendance Downloaded!\n\nTotal: ${attendees.size}\nMembers: ${memberCount}\nGuests: ${guestCount}\n\nFile: XAO_Attendance_${meetingName.replace(/\s+/g, '_')}_${meetingDate}.csv`);
+            
+            logDebug(`CSV downloaded: ${memberCount} members, ${guestCount} guests`, 'success');
+        }
+
+        // Clear all attendance
+        function clearAttendance() {
+            if (attendees.size === 0) {
+                alert('No attendance to clear.');
+                return;
+            }
+            
+            const count = attendees.size;
+            if (confirm(`Are you sure you want to clear all ${count} attendance records?\n\nThis cannot be undone!`)) {
+                attendees.clear();
+                updateAttendance();
+                logDebug(`Cleared ${count} attendance records`, 'normal');
+                alert('All attendance records cleared.');
+            }
+        }
+
+        // Set default date on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('meetingDate').valueAsDate = new Date();
+        });
+
+        // Check for HTTPS
+        window.addEventListener('load', () => {
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                logDebug('WARNING: Not on HTTPS - Camera may not work', 'error');
+                logDebug('Upload to Netlify or use localhost', 'error');
+            } else {
+                logDebug('HTTPS detected ✓', 'success');
+            }
+            
+            logDebug(`Browser: ${navigator.userAgent.substring(0, 50)}...`, 'normal');
+            logDebug(`Protocol: ${location.protocol}`, 'normal');
+            logDebug(`Host: ${location.hostname}`, 'normal');
+        });
+    </script>
+</body>
+</html>
